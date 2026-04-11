@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}授权用户 - 库存管理{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6 col-lg-5">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h3 class="card-title mb-2">授权新用户</h3>
+        <p class="text-muted small mb-4">
+          仅管理员可见。在此直接创建登录账号并设置初始密码，无需使用登录页的自助注册。请将用户名与密码安全告知对方。
+        </p>
+        <form method="post" action="{{ url_for('authorize_user') }}">
+          <div class="mb-3">
+            <label class="form-label">用户名</label>
+            <input
+              type="text"
+              class="form-control"
+              name="username"
+              minlength="3"
+              required
+              autocomplete="off"
+            />
+          </div>
+          <div class="mb-3">
+            <label class="form-label">初始密码</label>
+            <input
+              type="password"
+              class="form-control"
+              name="password"
+              minlength="6"
+              required
+              autocomplete="new-password"
+            />
+          </div>
+          <div class="mb-3">
+            <label class="form-label">确认初始密码</label>
+            <input
+              type="password"
+              class="form-control"
+              name="confirm_password"
+              minlength="6"
+              required
+              autocomplete="new-password"
+            />
+          </div>
+          <div class="d-flex gap-2">
+            <button class="btn btn-primary" type="submit">创建用户</button>
+            <a class="btn btn-secondary" href="{{ url_for('index') }}">返回</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

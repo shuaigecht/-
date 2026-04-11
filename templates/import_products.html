@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}批量导入商品 - 库存管理{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8 col-lg-7">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h3 class="card-title mb-3">批量导入商品</h3>
+        <p class="text-muted small mb-3">
+          上传 <strong>.xlsx</strong> 或 <strong>.csv</strong>（UTF-8 或 GBK）。第一行为表头，须包含列：
+          <strong>名称</strong>、<strong>分类</strong>、<strong>颜色</strong>、<strong>仓库</strong>；可选列：
+          <strong>库存</strong>、<strong>单价</strong>（缺省为 0）。也可使用英文表头：
+          name, category, color, warehouse, quantity, price。
+        </p>
+        <p class="mb-3">
+          <a
+            class="btn btn-outline-secondary btn-sm"
+            href="{{ url_for('import_products_template') }}"
+            >下载 Excel 模板</a
+          >
+          <span class="text-muted small ms-2">含表头与一行示例，可删改示例后追加你的数据。</span>
+        </p>
+        <form method="post" action="{{ url_for('import_products_submit') }}" enctype="multipart/form-data">
+          <div class="mb-3">
+            <label class="form-label">选择文件</label>
+            <input class="form-control" type="file" name="file" accept=".xlsx,.csv" required />
+          </div>
+          <div class="d-flex gap-2">
+            <button class="btn btn-primary" type="submit">开始导入</button>
+            <a class="btn btn-secondary" href="{{ url_for('index') }}">返回列表</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

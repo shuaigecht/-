@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+{% block title %}库存变动记录 - 库存管理{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="mb-0">库存变动记录</h2>
+  <a
+    class="btn btn-outline-success"
+    href="{{ url_for('export_movements_excel', start_date=start_date, end_date=end_date, note_type=note_type or '', warehouse=warehouse or '') }}"
+    >导出 Excel</a
+  >
+</div>
+
+<form class="row g-2 mb-3" method="get" action="{{ url_for('movement_list') }}">
+  <div class="col-sm-4 col-md-3">
+    <label class="form-label mb-1">开始日期</label>
+    <input type="date" class="form-control" name="start_date" value="{{ start_date or '' }}" />
+  </div>
+  <div class="col-sm-4 col-md-3">
+    <label class="form-label mb-1">结束日期</label>
+    <input type="date" class="form-control" name="end_date" value="{{ end_date or '' }}" />
+  </div>
+  <div class="col-sm-4 col-md-2">
+    <label class="form-label mb-1">仓库</label>
+    <select class="form-select" name="warehouse">
+      <option value="">全部仓库</option>
+      {% for w in warehouse_options %}
+      <option value="{{ w }}" {% if warehouse == w %}selected{% endif %}>{{ w }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-sm-4 col-md-2">
+    <label class="form-label mb-1">备注类型</label>
+    <div class="position-relative">
+      <input
+        id="noteTypeInput"
+        class="form-control"
+        name="note_type"
+        value="{{ note_type or '' }}"
+        placeholder="输入后可点击提示，留空=全部"
+        autocomplete="off"
+      />
+      <div
+        id="noteTypeSuggestions"
+        class="list-group position-absolute w-100 shadow-sm"
+        style="z-index: 1000; max-height: 220px; overflow-y: auto; display: none"
+      ></div>
+    </div>
+  </div>
+  <div class="col-sm-4 col-md-1 d-grid align-self-end">
+    <button class="btn btn-outline-secondary" type="submit">筛选</button>
+  </div>
+  <div class="col-sm-4 col-md-1 d-grid align-self-end">
+    <a class="btn btn-outline-dark" href="{{ url_for('movement_list') }}">清空</a>
+  </div>
+</form>
+<script>
+  (function () {
+    const noteOptions = [{% for note in note_options %}"{{ note|replace('"', '\\"') }}"{% if not loop.last %}, {% endif %}{% endfor %}];
+    const input = document.getElementById("noteTypeInput");
+    const box = document.getElementById("noteTypeSuggestions");
+
+    function hideBox() {
+      box.style.display = "none";
+      box.innerHTML = "";
+    }
+
+    function renderSuggestions(keyword) {
+      const q = (keyword || "").trim().toLowerCase();
+      if (!q) {
+        hideBox();
+        return;
+      }
+
+      const matched = noteOptions
+        .filter((item) => item.toLowerCase().includes(q))
+        .slice(0, 8);
+
+      if (matched.length === 0) {
+        hideBox();
+        return;
+      }
+
+      box.innerHTML = matched
+        .map(
+          (item) =>
+            `<button type="button" class="list-group-item list-group-item-action">${item}</button>`
+        )
+        .join("");
+      box.style.display = "block";
+    }
+
+    input.addEventListener("input", () => {
+      renderSuggestions(input.value);
+    });
+
+    input.addEventListener("focus", () => {
+      renderSuggestions(input.value);
+    });
+
+    box.addEventListener("click", (e) => {
+      const btn = e.target.closest("button");
+      if (!btn) return;
+      input.value = btn.textContent || "";
+      hideBox();
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!box.contains(e.target) && e.target !== input) {
+        hideBox();
+      }
+    });
+  })();
+</script>
+<div class="card shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-striped mb-0">
+      <thead class="table-dark">
+        <tr>
+          <th>ID</th>
+          <th>商品名</th>
+          <th>仓库</th>
+          <th>变动数量</th>
+          <th>卖出单价</th>
+          <th>销售金额</th>
+          <th>备注</th>
+          <th>时间</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+        <tr>
+          <td>{{ r.id }}</td>
+          <td>{{ r.name }}</td>
+          <td>{{ r.warehouse_name }}</td>
+          <td>
+            {% if r.change_amount > 0 %}
+            <span class="text-success">+{{ r.change_amount }}</span>
+            {% else %}
+            <span class="text-danger">{{ r.change_amount }}</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if r.sale_unit_price is not none %}
+            {{ "%.2f"|format(r.sale_unit_price) }}
+            {% else %}
+            -
+            {% endif %}
+          </td>
+          <td>
+            {% if r.sale_total_amount is not none %}
+            {{ "%.2f"|format(r.sale_total_amount) }}
+            {% else %}
+            -
+            {% endif %}
+          </td>
+          <td>{{ r.note or '-' }}</td>
+          <td>{{ r.created_at }}</td>
+        </tr>
+        {% else %}
+        <tr>
+          <td class="text-center text-muted py-4" colspan="8">暂无库存变动记录。</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

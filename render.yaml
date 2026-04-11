@@ -1,0 +1,18 @@
+# Render Blueprint（可选）：Dashboard → New → Blueprint → 选仓库部署
+# 部署后务必在 Environment 中手动设置 SECRET_KEY、DEFAULT_ADMIN_PASSWORD 等密钥类变量。
+# 详细步骤见 RENDER.md
+
+services:
+  - type: web
+    name: inventory-management
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn --bind 0.0.0.0:$PORT --workers 1 wsgi:app
+    envVars:
+      - key: FLASK_DEBUG
+        value: "0"
+      - key: SESSION_COOKIE_SECURE
+        value: "1"
+      - key: AUTO_CREATE_ADMIN
+        value: "1"

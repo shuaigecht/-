@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% if product %}
+{% set page_title = "编辑商品" %}
+{% set action_url = url_for('update_product', product_id=product.id) %}
+{% else %}
+{% set page_title = "新增商品" %}
+{% set action_url = url_for('create_product') %}
+{% endif %}
+{% set fd = product if product else prefill %}
+{% block title %}{{ page_title }} - 库存管理{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8 col-lg-6">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h3 class="card-title mb-3">{{ page_title }}</h3>
+        <form method="post" action="{{ action_url }}">
+          <div class="mb-3">
+            <label class="form-label">商品名称</label>
+            <input
+              type="text"
+              class="form-control"
+              name="name"
+              value="{% if product %}{{ product.name }}{% elif prefill %}{{ prefill.name }}{% endif %}"
+              required
+            />
+          </div>
+          <div class="mb-3">
+            <label class="form-label">分类</label>
+            <input
+              type="text"
+              class="form-control"
+              name="category"
+              value="{{ fd.category if fd else '' }}"
+              required
+            />
+          </div>
+          <div class="mb-3">
+            <label class="form-label">颜色</label>
+            <input
+              type="text"
+              class="form-control"
+              name="color"
+              value="{{ fd.color if fd else '' }}"
+              required
+            />
+          </div>
+          <div class="mb-3">
+            <label class="form-label">仓库（可选已有）</label>
+            <select class="form-select" name="warehouse_name">
+              <option value="">-- 请选择仓库 --</option>
+              {% for w in warehouse_options %}
+              <option
+                value="{{ w }}"
+                {% if fd and fd.warehouse_name == w %}selected{% endif %}
+              >
+                {{ w }}
+              </option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">新仓库名称（可自定义）</label>
+            <input
+              type="text"
+              class="form-control"
+              name="warehouse_custom"
+              value=""
+              placeholder="如果要新建仓库，直接输入名称"
+            />
+            <div class="form-text">有输入时优先使用这里的新仓库名。</div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">库存数量</label>
+            <input
+              type="number"
+              min="0"
+              class="form-control"
+              name="quantity"
+              value="{% if product %}{{ product.quantity }}{% elif prefill %}{{ prefill.quantity }}{% else %}0{% endif %}"
+              required
+            />
+          </div>
+          <div class="mb-3">
+            <label class="form-label">单价</label>
+            <input
+              type="number"
+              min="0"
+              step="0.01"
+              class="form-control"
+              name="price"
+              value="{{ fd.price if fd else 0 }}"
+              required
+            />
+          </div>
+          <div class="d-flex gap-2">
+            <button class="btn btn-primary" type="submit">保存</button>
+            <a class="btn btn-secondary" href="{{ url_for('index') }}">返回</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
